@@ -129,7 +129,6 @@ netguard/baseline/    rules.py (fixed checklist + if/else)
 netguard/eval/        run.py, score.py, judge.py, plots.py, calibrate.py
 netguard/web/         server.py (FastAPI + WebSocket), static/ (Three.js 3D twin, SVG 2D schematic)
 tests/                pytest suite (no API key needed)
-docs/                 QA_PREP.md (discussion questions and answers)
 DESIGN.md             every design decision and why
 ```
 
@@ -143,3 +142,9 @@ got worse.
 Keep the API key in `.env` (it is in `.gitignore`). Never commit it.
 
 Three.js is bundled under `netguard/web/static/vendor/` (MIT licence) so the app works offline.
+
+## Online demo (GitHub Pages)
+
+`python tools/build_pages.py site` builds a server-free demo that plays the recorded sessions in the browser
+(3D/2D view, agent console, incident report). The published copy lives on the `gh-pages` branch.
+To inject faults or run the agent live, run NetGuard locally with `python run.py`.
