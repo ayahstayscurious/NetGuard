@@ -84,7 +84,7 @@ the College of Engineering, the Main Library and the Data Center. The Data Cente
 The main design points are:
 \begin{itemize}
   \item Each building has its own LAN with a /24 subnet. Links between routers use /30 subnets.
-  \item Four routers connect the LANs. Routes are calculated with Dijkstra's shortest-path algorithm using OSPF-style link costs~\cite{kurose}.
+  \item Four routers connect the LANs. Routes are calculated with Dijkstra's shortest-path algorithm using OSPF-style link costs.
   \item There is more than one path between the buildings, and a backup DNS server. This redundancy is what allows the network to recover from a failure.
 \end{itemize}
 
@@ -122,7 +122,7 @@ Routing loop & Traceroute shows the same two routers repeating\\
 \end{table}
 
 \subsection{The agent}
-The agent uses an AI language model (Claude). It works in a loop~\cite{react}: it thinks about what to test,
+The agent uses an AI language model (Claude). It works in a loop: it thinks about what to test,
 runs one command, reads the result, and decides the next step. The commands are the ones we use in the course:
 ping, traceroute, nslookup, curl, and show commands for routing tables, interfaces and firewall rules.
 At the end it writes a short incident report with the fault, its location, the evidence, and what it did.
@@ -193,9 +193,5 @@ In the future we would like to add more fault types and connect the agent to a l
 
 The source code and results are submitted with this report.
 
-\begin{thebibliography}{9}\small
-\bibitem{kurose} J.~F. Kurose and K.~W. Ross, \emph{Computer Networking: A Top-Down Approach}, 8th ed. Pearson, 2021.
-\bibitem{react} S.~Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. ICLR}, 2023.
-\end{thebibliography}
 
 \end{document}
