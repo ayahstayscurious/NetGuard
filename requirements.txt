@@ -1,0 +1,6 @@
+networkx>=3.0
+fastapi>=0.110
+uvicorn[standard]>=0.29
+anthropic>=0.40
+matplotlib>=3.8
+pytest>=8.0

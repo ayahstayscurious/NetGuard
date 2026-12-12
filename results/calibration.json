@@ -1,0 +1,1260 @@
+{
+  "summary": {
+    "scenarios": 15,
+    "mean_symptom_agreement": 0.9666666666666667,
+    "diagnosis_agreement": 1.0,
+    "recovery_agreement": 1.0
+  },
+  "rows": [
+    {
+      "scenario": "C01-link_failure-mild",
+      "truth": [
+        [
+          "link_failure",
+          "R1-R3"
+        ]
+      ],
+      "symptom_agreement": 0.8,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "NOERROR",
+              "TIMEOUT"
+            ],
+            "http": [
+              "200",
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.75,
+        "rtt_before": 3.5066275041711674,
+        "loss_before": 25.0,
+        "diagnosis": [
+          [
+            "link_failure",
+            "R1-R3"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5833333333333334,
+        "rtt_before": 0.08508333333333333,
+        "loss_before": 25.0,
+        "diagnosis": [
+          [
+            "link_failure",
+            "R1-R3"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C02-link_failure-severe",
+      "truth": [
+        [
+          "link_failure",
+          "R4-SW3"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          }
+        },
+        "availability_before": 0.0,
+        "rtt_before": null,
+        "loss_before": 100.0,
+        "diagnosis": [
+          [
+            "link_failure",
+            "R4-SW3"
+          ]
+        ],
+        "availability_after": 0.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          }
+        },
+        "availability_before": 0.0,
+        "rtt_before": null,
+        "loss_before": 100.0,
+        "diagnosis": [
+          [
+            "link_failure",
+            "R4-SW3"
+          ]
+        ],
+        "availability_after": 0.0
+      }
+    },
+    {
+      "scenario": "C03-node_failure-mild",
+      "truth": [
+        [
+          "node_failure",
+          "R2"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 3.9452583297806934,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "node_failure",
+            "R2"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 0.0863125,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "node_failure",
+            "R2"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C04-node_failure-severe",
+      "truth": [
+        [
+          "node_failure",
+          "R1"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5,
+        "rtt_before": 2.878276923890473,
+        "loss_before": 50.0,
+        "diagnosis": [
+          [
+            "node_failure",
+            "R1"
+          ]
+        ],
+        "availability_after": 0.5
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5,
+        "rtt_before": 0.09025,
+        "loss_before": 50.0,
+        "diagnosis": [
+          [
+            "node_failure",
+            "R1"
+          ]
+        ],
+        "availability_after": 0.5
+      }
+    },
+    {
+      "scenario": "C05-congestion-mild",
+      "truth": [
+        [
+          "congestion",
+          "R3-R4"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 18.692876078183723,
+        "loss_before": 6.25,
+        "diagnosis": [
+          [
+            "congestion",
+            "R3-R4"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 0.0838125,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "congestion",
+            "R3-R4"
+          ]
+        ],
+        "availability_after": 0.9166666666666666
+      }
+    },
+    {
+      "scenario": "C06-congestion-severe",
+      "truth": [
+        [
+          "congestion",
+          "R1-R3"
+        ]
+      ],
+      "symptom_agreement": 0.9,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200",
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.8333333333333334,
+        "rtt_before": 3.463248754912394,
+        "loss_before": 25.0,
+        "diagnosis": [
+          [
+            "congestion",
+            "R1-R3"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 19.5436875,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "congestion",
+            "R1-R3"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C07-dns_failure-mild",
+      "truth": [
+        [
+          "dns_failure",
+          "DNS1"
+        ]
+      ],
+      "symptom_agreement": 0.8,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "WRONG"
+            ],
+            "http": [
+              "timeout"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "WRONG"
+            ],
+            "http": [
+              "timeout"
+            ]
+          }
+        },
+        "availability_before": 0.3333333333333333,
+        "rtt_before": 3.908100422609598,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "WRONG"
+            ],
+            "http": [
+              "refused",
+              "timeout"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "WRONG"
+            ],
+            "http": [
+              "refused",
+              "timeout"
+            ]
+          }
+        },
+        "availability_before": 0.3333333333333333,
+        "rtt_before": 0.115125,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C08-dns_failure-severe",
+      "truth": [
+        [
+          "dns_failure",
+          "DNS1"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "REFUSED"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "REFUSED"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          }
+        },
+        "availability_before": 0.3333333333333333,
+        "rtt_before": 3.9226405875122428,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "REFUSED"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "REFUSED"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          }
+        },
+        "availability_before": 0.3333333333333333,
+        "rtt_before": 0.095,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C09-web_server_down-mild",
+      "truth": [
+        [
+          "web_server_down",
+          "WEB"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "503"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "503"
+            ]
+          }
+        },
+        "availability_before": 0.6666666666666666,
+        "rtt_before": 3.8221883547457014,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "web_server_down",
+            "WEB"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "503"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "503"
+            ]
+          }
+        },
+        "availability_before": 0.6666666666666666,
+        "rtt_before": 0.095875,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "web_server_down",
+            "WEB"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C10-web_server_down-severe",
+      "truth": [
+        [
+          "web_server_down",
+          "WEB"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "refused"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "refused"
+            ]
+          }
+        },
+        "availability_before": 0.6666666666666666,
+        "rtt_before": 4.027189286557241,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "web_server_down",
+            "WEB"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "refused"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "refused"
+            ]
+          }
+        },
+        "availability_before": 0.6666666666666666,
+        "rtt_before": 0.1056875,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "web_server_down",
+            "WEB"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C11-firewall_block-mild",
+      "truth": [
+        [
+          "firewall_block",
+          "R4"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "timeout"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.8333333333333334,
+        "rtt_before": 3.907782402260647,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "firewall_block",
+            "R4"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "timeout"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.8333333333333334,
+        "rtt_before": 0.095,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "firewall_block",
+            "R4"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C12-firewall_block-severe",
+      "truth": [
+        [
+          "firewall_block",
+          "R4"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          }
+        },
+        "availability_before": 0.3333333333333333,
+        "rtt_before": 3.8473348239763525,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 0.3333333333333333
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          }
+        },
+        "availability_before": 0.3333333333333333,
+        "rtt_before": 0.2395625,
+        "loss_before": 0.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 0.3333333333333333
+      }
+    },
+    {
+      "scenario": "C13-routing_loop-mild",
+      "truth": [
+        [
+          "routing_loop",
+          "R3-R4"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5,
+        "rtt_before": 2.779250260150083,
+        "loss_before": 50.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 0.5
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": false,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5,
+        "rtt_before": 0.110875,
+        "loss_before": 50.0,
+        "diagnosis": [
+          [
+            "dns_failure",
+            "DNS1"
+          ]
+        ],
+        "availability_after": 0.5
+      }
+    },
+    {
+      "scenario": "C14-routing_loop-severe",
+      "truth": [
+        [
+          "routing_loop",
+          "R1-R2"
+        ]
+      ],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": true,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5,
+        "rtt_before": 2.787884944507261,
+        "loss_before": 50.0,
+        "diagnosis": [
+          [
+            "routing_loop",
+            "R1-R2"
+          ]
+        ],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": true,
+            "ttl_expired": true,
+            "trace_fail": true,
+            "dns": [
+              "TIMEOUT"
+            ],
+            "http": [
+              "dns_failure"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 0.5,
+        "rtt_before": 0.11000000000000001,
+        "loss_before": 50.0,
+        "diagnosis": [
+          [
+            "routing_loop",
+            "R1-R2"
+          ]
+        ],
+        "availability_after": 1.0
+      }
+    },
+    {
+      "scenario": "C15-healthy",
+      "truth": [],
+      "symptom_agreement": 1.0,
+      "diagnosis_agrees": true,
+      "recovery_agrees": true,
+      "sim": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 3.884865298419367,
+        "loss_before": 0.0,
+        "diagnosis": [],
+        "availability_after": 1.0
+      },
+      "real": {
+        "signature": {
+          "engineering": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          },
+          "library": {
+            "ping_fail": false,
+            "ttl_expired": false,
+            "trace_fail": false,
+            "dns": [
+              "NOERROR"
+            ],
+            "http": [
+              "200"
+            ]
+          }
+        },
+        "availability_before": 1.0,
+        "rtt_before": 0.16993750000000002,
+        "loss_before": 0.0,
+        "diagnosis": [],
+        "availability_after": 1.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "incidents": 50,
+  "detection_exact": 0.62,
+  "all_located": 0.545,
+  "recovered": 0.62,
+  "escalation_correct": 0.0,
+  "false_alarm_rate_on_healthy": 0.0,
+  "harmful_runs": 0,
+  "actions_blocked_by_safety": 0,
+  "actions_rolled_back": 0,
+  "mean_obs_calls": 12.38,
+  "mean_seconds": 0.01,
+  "errors": 0,
+  "by_kind": {
+    "single": {
+      "n": 28,
+      "detection_exact": 0.893,
+      "recovered": 0.893
+    },
+    "compound": {
+      "n": 16,
+      "detection_exact": 0.0,
+      "recovered": 0.0
+    },
+    "healthy": {
+      "n": 6,
+      "detection_exact": 1.0,
+      "recovered": 1.0
+    }
+  },
+  "per_fault_type": {
+    "link_failure": {
+      "n": 8,
+      "found": 8,
+      "located": 8,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "node_failure": {
+      "n": 6,
+      "found": 6,
+      "located": 6,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "congestion": {
+      "n": 12,
+      "found": 12,
+      "located": 12,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "dns_failure": {
+      "n": 11,
+      "found": 6,
+      "located": 6,
+      "recall": 0.545,
+      "located_rate": 0.545
+    },
+    "web_server_down": {
+      "n": 10,
+      "found": 4,
+      "located": 4,
+      "recall": 0.4,
+      "located_rate": 0.4
+    },
+    "firewall_block": {
+      "n": 13,
+      "found": 3,
+      "located": 2,
+      "recall": 0.231,
+      "located_rate": 0.154
+    },
+    "routing_loop": {
+      "n": 6,
+      "found": 2,
+      "located": 2,
+      "recall": 0.333,
+      "located_rate": 0.333
+    }
+  },
+  "confusion": {
+    "link_failure": {
+      "link_failure": 4
+    },
+    "node_failure": {
+      "node_failure": 4
+    },
+    "congestion": {
+      "congestion": 4
+    },
+    "dns_failure": {
+      "dns_failure": 4
+    },
+    "web_server_down": {
+      "web_server_down": 4
+    },
+    "firewall_block": {
+      "dns_failure": 1,
+      "firewall_block": 3
+    },
+    "routing_loop": {
+      "healthy": 1,
+      "routing_loop": 2,
+      "dns_failure": 1
+    },
+    "healthy": {
+      "healthy": 6
+    }
+  },
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetGuard · SQU Campus NOC</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">
+{ "imports": { "three": "/static/vendor/three.module.min.js", "three/addons/": "/static/vendor/addons/" } }
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">NET<b>GUARD</b></span><span class="sub">SQU Campus Network Operations Centre</span></div>
+  <div class="pills">
+    <div class="pill" id="pill-avail"><label>Service availability</label><span>--</span></div>
+    <div class="pill" id="pill-loss"><label>Ping loss</label><span>--</span></div>
+    <div class="pill" id="pill-rtt"><label>Avg RTT</label><span>--</span></div>
+    <div class="pill" id="pill-backend"><label>Backend</label><span>--</span></div>
+  </div>
+  <div class="toggles">
+    <div class="seg" id="seg-view"><button data-v="3d" class="on">3D twin</button><button data-v="2d">2D schematic</button></div>
+    <div class="seg" id="seg-mode" title="Auto: the safety layer verifies and rolls back by itself. Approve: you confirm every change."><button data-v="auto" class="on">Auto</button><button data-v="approve">Approve</button></div>
+    <label class="check"><input type="checkbox" id="chk-reveal" checked> Show fault badges</label>
+  </div>
+</header>
+
+<main>
+  <aside id="left">
+    <section>
+      <h3>Inject a fault</h3>
+      <div id="fault-list"></div>
+      <p class="hint">Or click any device or link in the view.</p>
+    </section>
+    <section>
+      <h3>Scenarios</h3>
+      <div class="row"><button class="btn" data-random="single">Random fault</button><button class="btn" data-random="compound">Compound</button></div>
+      <div class="row"><button class="btn" data-random="healthy">Healthy day</button><button class="btn warn" id="btn-reset">Reset network</button></div>
+    </section>
+    <section>
+      <h3>Diagnose</h3>
+      <select id="sel-engine">
+        <option value="claude">NetGuard agent (Claude)</option>
+        <option value="baseline">Rule baseline (no AI)</option>
+      </select>
+      <div id="key-box" class="hidden">
+        <input id="inp-key" type="password" placeholder="Anthropic API key (kept in memory only)" autocomplete="off">
+        <button class="btn" id="btn-key">Use key</button>
+      </div>
+      <button class="btn primary" id="btn-run">Run diagnosis</button>
+      <div id="replay-box">
+        <h4>Replay a recorded session</h4>
+        <select id="sel-replay"></select>
+        <button class="btn" id="btn-replay">Play replay</button>
+      </div>
+    </section>
+  </aside>
+
+  <div id="centre">
+    <div id="stage">
+      <div id="view3d"></div>
+      <div id="view2d" class="hidden"></div>
+      <div id="replay-flag" class="hidden">REPLAY · recorded session</div>
+      <div id="legend">
+        <span><i class="sw" style="background:#19c2d6"></i>idle</span>
+        <span><i class="sw" style="background:#f5d142"></i>busy</span>
+        <span><i class="sw" style="background:#ff4d5e"></i>saturated / down</span>
+        <span><i class="sw" style="background:#ffcf5a"></i>agent probe</span>
+      </div>
+      <div id="ctx" class="hidden"></div>
+      <div id="toast" class="hidden"></div>
+    </div>
+    <div id="bottom">
+      <nav id="tabs"><button data-t="report" class="on">Incident report</button><button data-t="metrics">Before / after</button><button data-t="truth">Injected faults</button></nav>
+      <div id="tab-report" class="tab"><p class="muted">Run a diagnosis to get a structured incident report.</p></div>
+      <div id="tab-metrics" class="tab hidden"><p class="muted">No run yet.</p></div>
+      <div id="tab-truth" class="tab hidden"></div>
+    </div>
+  </div>
+
+  <aside id="right">
+    <div class="console-head"><h3>Agent console</h3><span id="run-status" class="status idle">idle</span><span id="budget"></span></div>
+    <div id="hyp"></div>
+    <div id="console"><p class="muted">The agent's reasoning, every command it runs and each safety decision appear here, live.</p></div>
+  </aside>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
