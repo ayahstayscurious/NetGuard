@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper, margin=2.1cm, top=2.2cm, bottom=2.2cm]{geometry}
+\usepackage{xcolor, graphicx, booktabs, tabularx, array, enumitem, caption, titlesec, fancyhdr, amsmath, microtype}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ngteal}{HTML}{0E7C8C}
+\definecolor{nggold}{HTML}{C8902D}
+\definecolor{ngink}{HTML}{14232B}
+
+\titleformat{\section}{\Large\bfseries\color{ngteal}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ngink}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.1em}{0.4em}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.25em}
+\captionsetup{font=small, labelfont={bf,color=ngteal}, skip=5pt}
+\setlist{nosep, leftmargin=1.4em}
+\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\color{black!60} NetGuard}
+\fancyhead[R]{\small\color{black!60} ECCE 4242 Course Project}
+\fancyfoot[C]{\small\thepage}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title page
+\begin{titlepage}
+\centering
+{\large Sultan Qaboos University\\ College of Engineering\\ Department of Electrical and Computer Engineering\par}
+\vspace{0.8cm}
+{\large ECCE 4242: Introduction to Computer Networks\\ Course Project, Fall 2026\par}
+\vspace{0.9cm}
+{\color{ngteal}\rule{0.9\textwidth}{1.2pt}\par}\vspace{0.5cm}
+{\Huge\bfseries\color{ngink} NetGuard\par}\vspace{0.35cm}
+{\Large An Explainable AI Agent for Network Fault Detection\\[2pt] and Resilient Network Design\par}
+\vspace{0.5cm}{\color{ngteal}\rule{0.9\textwidth}{1.2pt}\par}
+\vspace{0.7cm}
+\includegraphics[width=0.74\textwidth]{../docs/img/ui-3d-healthy-crop.png}\par
+\vspace{0.7cm}
+\begin{tabular}{@{}l@{\hspace{2.2em}}l@{}}
+\toprule
+\textbf{Team member} & \textbf{Student ID}\\ \midrule
+Ayah Ahmed Alshanfari & 144605\\
+Dana AlKhanjari & 145203\\
+Jeenan Al Hashemi & 145253\\
+Weaam Al-Abdulsalam & 142541\\
+Fatima Abdullah Ba-Omar & 138178\\ \bottomrule
+\end{tabular}\par
+\vspace{0.6cm}
+{\large Instructor: Dr.\ Mohamed Saeed Darweesh\par}
+\vspace{0.3cm}
+{17 December 2026\par}
+\end{titlepage}
+\setcounter{page}{1}
+
+% ------------------------------------------------------------------ 1
+\section{Introduction}
+When a network fails, an engineer runs a few commands, reads the output and reasons about the cause.
+This is slow, depends on experience, and is hard when two faults happen together.
+Fixed troubleshooting scripts are fast but only find the faults their author predicted.
+
+\textbf{NetGuard} is an AI agent that troubleshoots a virtual campus network the way an engineer does.
+It is never told what is broken. It chooses which diagnostic command to run next, identifies the fault and its location,
+explains its reasoning, and applies a recovery action through a safety layer.
+
+Our contributions are:
+\begin{itemize}
+  \item a campus network built twice: a simulator, and a real network made from Linux kernel namespaces;
+  \item seven injectable fault types, alone or combined, and a 50-scenario test suite;
+  \item an agent based on a large language model (Claude) with tool calling, and a five-gate safety layer;
+  \item a web application with a 3D digital twin and a 2D schematic that shows the agent working live;
+  \item an evaluation against a rule-based baseline: \textbf{96\,\% versus 62\,\%} exact diagnoses.
+\end{itemize}
+All devices, traffic, faults and recovery actions are virtual. Nothing touches the university's real network.
+
+% ------------------------------------------------------------------ 2
+\section{System Design}
+\subsection{The network}
+The network models three SQU buildings (Figure~\ref{fig:topo}). Four routers form a square with one slow diagonal,
+so every LAN has more than one path to the Data Center. That redundancy is what makes recovery possible.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\textwidth]{../docs/img/ui-2d-healthy-crop.png}
+\caption{The campus network in NetGuard's 2D view: Engineering LAN (192.168.10.0/24), Library LAN (192.168.20.0/24) and
+Data Center LAN (192.168.100.0/24) with a web server and two DNS servers. Router links are /30 subnets.}
+\label{fig:topo}
+\end{figure}
+
+Core links are 100\,Mbps and the diagonal R2--R3 is 10\,Mbps. Following OSPF~\cite{ospf}, cost $=$ reference bandwidth $/$ link bandwidth,
+so core links cost 1 and the diagonal costs 10. A central controller runs Dijkstra's algorithm~\cite{kurose} and installs the next hops in
+every router, keeping all equal-cost next hops (ECMP). Each router then forwards packets using only its own table,
+so a wrong table entry produces a real black hole or routing loop.
+
+\subsection{Architecture}
+Figure~\ref{fig:arch} shows the parts. The agent sees the network only through a fixed set of tools,
+so the same agent runs on the simulator and on the real Linux network without change.
+
+\begin{figure}[h]\centering
+\resizebox{0.92\textwidth}{!}{\input{arch.tex}}
+\caption{NetGuard architecture. The agent observes through read-only tools; every change goes through the safety layer.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Faults}
+Table~\ref{tab:faults} lists the seven fault types. Each has a mild and a severe version. Scenarios contain one fault,
+two or three faults together, or none.
+
+\begin{table}[h]\centering\small
+\caption{Fault types and the symptom that identifies each.}\label{tab:faults}
+\begin{tabularx}{\textwidth}{@{}l L L@{}}
+\toprule
+\textbf{Fault} & \textbf{How it is injected} & \textbf{Identifying symptom}\\ \midrule
+Link failure & A cable is cut & Interface down; traceroute ends with \texttt{!N}\\
+Router failure & A router loses power & Router does not answer; neighbours' interfaces down\\
+Congestion & An unthrottled stream overloads a link & Load near 100\,\% with drops; high delay\\
+DNS failure & Service stopped, or wrong record & Ping by IP works, by name fails\\
+Web server down & Service stopped, or HTTP 503 & Ping works; ``connection refused''\\
+Firewall block & A wrong access-list entry & Ping works; connection ``timed out''\\
+Routing loop & Two wrong static routes & Traceroute repeats two routers; TTL expired\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{The agent and its safety layer}
+The agent follows the ReAct pattern~\cite{react}: it reasons, calls one tool, reads the result, and repeats.
+It has eight read-only tools that return Cisco-style output (\texttt{ping}, \texttt{traceroute}, \texttt{nslookup},
+\texttt{curl}, \texttt{show ip route}, \texttt{show interfaces}, \texttt{show access-lists}, top talkers) and a budget of 15 observations per incident.
+It finishes with a structured incident report: faults, locations, quoted evidence, actions, verification and escalation.
+
+The agent cannot change the network directly. Each of its six recovery actions (reroute, remove a static route, restart a service,
+switch DNS server, remove a firewall rule, rate-limit a host) passes five gates:
+(1) an allow-list; (2) policy checks, for example the baseline firewall rule is protected;
+(3) a confidence threshold of 60\,\%; (4) optional human approval; (5) an automatic health check before and after, with rollback if service got worse.
+
+% ------------------------------------------------------------------ 3
+\section{Implementation}
+\begin{table}[h]\centering\small
+\caption{Main tools used.}\label{tab:stack}
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Part} & \textbf{Tool} & \textbf{Role}\\ \midrule
+Simulator & Python, NetworkX~\cite{networkx} & Topology graph, Dijkstra, hop-by-hop forwarding\\
+Link model & M/M/1/K queue~\cite{kleinrock} & Delay and loss from link utilization\\
+Real network & Linux namespaces, \texttt{tc}, \texttt{iptables}, dnsmasq, iperf3 & Real kernel packets, shaping, filtering, DNS, traffic\\
+Agent & Claude Sonnet (Anthropic API) & Reasoning and tool calling\\
+Web app & FastAPI, WebSocket, Three.js, SVG & Live 3D and 2D views, agent console\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Link model.} Each link direction is an M/M/1/K queue with utilization $\rho = \lambda/\mu$ (offered load over capacity)
+and a buffer of $K=250$ packets. The loss probability is
+\begin{equation}
+P_K = \frac{(1-\rho)\,\rho^{K}}{1-\rho^{K+1}},
+\end{equation}
+so delay rises sharply as $\rho \to 1$, and for an overloaded link the loss approaches $1 - 1/\rho$.
+A 200\,Mbps stream into a 100\,Mbps link loses about half of its packets.
+
+\textbf{Real network.} The same topology is built from Linux network namespaces joined by virtual Ethernet pairs.
+Every ping, traceroute, DNS query and HTTP request is then a real packet handled by the Linux TCP/IP stack.
+We use it to check that the simulator behaves like a real network (Section~\ref{sec:results}).
+
+\textbf{Web application.} Figure~\ref{fig:ui} shows the interface. Faults are injected from a panel or by clicking a device or link.
+The console shows the agent's reasoning, each command and its output, and every safety decision.
+
+\begin{figure}[h]\centering
+\includegraphics[width=\textwidth]{../docs/img/ui-agent-report.png}
+\caption{NetGuard after an incident with two faults (a cut R3--R4 link and a stopped web service). Centre: 3D twin with the failed link in red.
+Right: the agent's reasoning and commands. Bottom: its incident report. Service availability returned to 100\,\%.}
+\label{fig:ui}
+\end{figure}
+
+% ------------------------------------------------------------------ 4
+\section{Evaluation Method}
+We ran 50 scenarios with fixed random seeds: 28 with a single fault (7 types $\times$ 2 severities $\times$ 2),
+16 compound scenarios with two or three simultaneous faults, and 6 healthy networks to test for false alarms.
+Background traffic follows a campus-day profile with random rates.
+
+Each run is scored automatically against the injected faults:
+\begin{itemize}
+  \item \textbf{Exact diagnosis}: every fault reported, and nothing else;
+  \item \textbf{Localization}: the correct link or device named;
+  \item \textbf{Recovery}: service availability restored to the best level that is physically possible;
+  \item \textbf{Escalation}: a technician requested when a cable or router has failed.
+\end{itemize}
+The comparison is a \textbf{rule baseline}: a fixed checklist of 12 tests followed by if/else rules, which reports the first rule that matches.
+The agent used the model \texttt{claude-sonnet-5-5} at temperature 0.
+
+% ------------------------------------------------------------------ 5
+\section{Results}\label{sec:results}
+\begin{table}[h]\centering\small
+\caption{Results on the 50 scenarios.}\label{tab:results}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Metric} & \textbf{NetGuard agent} & \textbf{Rule baseline}\\ \midrule
+Incidents diagnosed exactly (50) & \textbf{96\,\%} & 62\,\%\\
+\quad single fault (28) & \textbf{100\,\%} & 89\,\%\\
+\quad compound, 2--3 faults (16) & \textbf{88\,\%} & 0\,\%\\
+\quad healthy, no false alarm (6) & 100\,\% & 100\,\%\\
+All faults correctly located (44) & \textbf{93\,\%} & 55\,\%\\
+Service restored to best possible (50) & \textbf{94\,\%} & 62\,\%\\
+Technician requested when needed (14) & \textbf{93\,\%} & 0\,\%\\
+Runs that made the network worse & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:results} and Figures~\ref{fig:acc} and~\ref{fig:loc} give the main result. Both methods handle obvious single faults,
+but the baseline stops at the first rule that matches, so it never solves a compound incident.
+The agent keeps testing the other layers after it finds one fault.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\textwidth]{../results/figures/accuracy_by_kind.png}
+\caption{Exact diagnoses by scenario type. The baseline never solves a compound incident.}
+\label{fig:acc}
+\end{figure}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.78\textwidth]{../results/figures/located_by_fault_type.png}
+\caption{Faults found and correctly located, by fault type. The baseline is weakest on faults that need
+reasoning across layers (firewall, routing loop, web server, DNS).}
+\label{fig:loc}
+\end{figure}
+
+\textbf{Example.} In Figure~\ref{fig:ui} the agent first fetched the web page from two LANs and saw two different errors.
+It read the routing tables, found the R3--R4 interface down, and rerouted. The page then failed with ``connection refused'',
+which means the host answers but nothing listens on port 80, so it restarted the web service and verified an HTTP 200 reply.
+It used 12 observations and 23 seconds, and asked for a technician to repair the cable.
+
+\textbf{Further evidence.}
+\begin{itemize}
+  \item \textbf{Efficiency}: 11.7 observations and 22\,s per incident on average.
+  \item \textbf{Consistency}: 10 scenarios were repeated three times; 8 gave the identical diagnosis every time.
+  \item \textbf{Explanation quality}: a second, different model graded all 50 reports against the tool transcripts
+        with a five-criterion rubric. The mean score was 4.2 out of 5 (clarity 4.7, action safety 4.5).
+  \item \textbf{Simulator versus real network}: the same 15 scenarios were injected on both. Observed symptoms agreed in 97\,\% of checks,
+        and the baseline's diagnosis and recovery agreed in all 15.
+\end{itemize}
+
+% ------------------------------------------------------------------ 6
+\section{Discussion}
+\textbf{Why the agent does better.} It adapts its next test to what it has just seen, and it uses networking knowledge that a short rule list does not contain:
+``refused'' versus ``timed out'', a name that fails while its IP address answers, or a static route overriding an OSPF route.
+
+\textbf{Resilient design.} Every successful recovery relied on redundancy built into the network: a second path, a second DNS server,
+and a controller that can recompute routes. Failures of a core link or the transit router were fully recovered.
+A failed LAN uplink or edge router isolates that LAN, and the correct response is to escalate.
+
+\textbf{Limitations.} The simulator works at flow level, not packet level. The agent missed one fault in two of the 16 compound scenarios,
+and some reports mention a detail that was not actually tested (evidence grounding scored 3.8 out of 5).
+Three correct actions were first rolled back by an over-cautious health check; the agent retried successfully and the check was refined afterwards.
+The agent needs an internet connection, and its answers can vary between runs.
+
+\textbf{Future work.} Run a real OSPF daemon so the network heals itself; add more fault types and IPv6; connect the same agent to GNS3.
+
+% ------------------------------------------------------------------ 7
+\section{Conclusion}
+NetGuard shows that an AI agent with a small set of standard diagnostic tools can troubleshoot a campus network,
+explain its reasoning, and recover service safely. On 50 scenarios it diagnosed 96\,\% exactly against 62\,\% for a rule-based script,
+solved 88\,\% of the multi-fault incidents that the script could not solve at all, and never made the network worse.
+
+\section*{Deliverables}
+Source code, tests, raw results and recorded agent sessions are submitted with this report in \texttt{NetGuard.zip}. To run it: \texttt{pip install -r requirements.txt}, then \texttt{python run.py}.
+
+\begin{thebibliography}{9}\small
+\bibitem{kurose} J.~F. Kurose and K.~W. Ross, \emph{Computer Networking: A Top-Down Approach}, 8th ed. Pearson, 2021.
+\bibitem{react} S.~Yao \emph{et al.}, ``ReAct: Synergizing reasoning and acting in language models,'' in \emph{Proc. ICLR}, 2023.
+\bibitem{ospf} J.~Moy, ``OSPF Version 2,'' RFC 2328, IETF, 1998.
+\bibitem{kleinrock} L.~Kleinrock, \emph{Queueing Systems, Volume 1: Theory}. Wiley, 1975.
+\bibitem{networkx} A.~Hagberg, D.~Schult, and P.~Swart, ``Exploring network structure, dynamics, and function using NetworkX,'' in \emph{Proc. SciPy}, 2008.
+\end{thebibliography}
+
+\end{document}

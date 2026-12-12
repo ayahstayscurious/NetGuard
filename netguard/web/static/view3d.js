@@ -200,7 +200,7 @@ export class View3D {
       }
       const div = document.createElement('div'); div.className = 'llbl';
       const lab = new CSS2DObject(div); lab.position.copy(pa).addScaledVector(dir, len / 2); lab.position.y = 1.0; this.scene.add(lab);
-      L.div = div;
+      L.div = div; L.lab = lab;
       this.links[l.id] = L;
       this._shape(L);
     }
@@ -242,10 +242,10 @@ export class View3D {
       L.n.ba = ok ? (L.loop ? 6 : packetCount(s.util_ba)) : 0;
       const pc = L.loop ? RED : (L.hot ? 0xffa23a : 0xeaffff);
       for (const k of ['ab', 'ba']) L.pk[k].forEach((p) => p.material.color.setHex(pc));
-      if (!ok) { L.div.className = 'llbl x'; L.div.textContent = 'DOWN'; L.div.style.display = ''; }
-      else if (L.loop) { L.div.className = 'llbl hot'; L.div.textContent = 'ROUTING LOOP'; L.div.style.display = ''; }
-      else if (L.l.kind !== 'lan' && u >= 0.3) { L.div.className = 'llbl' + (u >= 0.95 ? ' hot' : ''); L.div.textContent = Math.round(u * 100) + '%'; L.div.style.display = ''; }
-      else L.div.style.display = 'none';
+      if (!ok) { L.div.className = 'llbl x'; L.div.textContent = 'DOWN'; L.lab.visible = true; }
+      else if (L.loop) { L.div.className = 'llbl hot'; L.div.textContent = 'ROUTING LOOP'; L.lab.visible = true; }
+      else if (L.l.kind !== 'lan' && u >= 0.3) { L.div.className = 'llbl' + (u >= 0.95 ? ' hot' : ''); L.div.textContent = Math.round(u * 100) + '%'; L.lab.visible = true; }
+      else L.lab.visible = false;
     }
   }
 
