@@ -5,17 +5,17 @@
   lab/.style={font=\sffamily\footnotesize, text=black!70, align=center}]
   \node[box] (inj) at (0,0) {\textbf{Fault injector}\\{\footnotesize 7 fault types, 50 scenarios}};
   \node[box, text width=3.8cm] (net) at (6.2,0) {\textbf{Campus network}\\{\footnotesize simulator \emph{or} real Linux}};
-  \node[gold, text width=3.4cm] (agent) at (14.2,0) {\textbf{NetGuard agent}\\{\footnotesize Claude, ReAct loop}};
-  \node[box, text width=4.6cm] (safe) at (10.2,-3.1) {\textbf{Safety layer}\\{\footnotesize allow-list, policy, confidence, approval, verify + rollback}};
-  \node[box] (eval) at (0,-3.1) {\textbf{Evaluator}\\{\footnotesize scores against ground truth}};
+  \node[gold, text width=3.4cm] (agent) at (14.2,0) {\textbf{NetGuard agent}\\{\footnotesize AI model (Claude)}};
+  \node[box, text width=4.6cm] (safe) at (10.2,-3.1) {\textbf{Safety layer}\\{\footnotesize checks, approval, undo if worse}};
+  \node[box] (eval) at (0,-3.1) {\textbf{Evaluator}\\{\footnotesize checks the answers}};
   \node[box, text width=3.4cm] (ui) at (14.2,2.7) {\textbf{Web app}\\{\footnotesize 3D twin, 2D schematic}};
   \draw[->, line width=0.9pt] (inj) -- node[lab, above] {breaks} (net);
-  \draw[<-, line width=0.9pt] ([yshift=5pt]net.east) -- node[lab, above] {observation tools} ([yshift=5pt]agent.west);
-  \draw[->, line width=0.9pt, dashed] ([yshift=-5pt]net.east) -- node[lab, below] {Cisco-style output} ([yshift=-5pt]agent.west);
+  \draw[<-, line width=0.9pt] ([yshift=5pt]net.east) -- node[lab, above] {diagnostic commands} ([yshift=5pt]agent.west);
+  \draw[->, line width=0.9pt, dashed] ([yshift=-5pt]net.east) -- node[lab, below] {command output} ([yshift=-5pt]agent.west);
   \draw[->, line width=0.9pt, nggold!80!black] (agent.south) |- (safe.east);
   \node[lab, anchor=west] at ([xshift=4pt,yshift=-1.1cm]agent.south) {requested\\actions};
   \draw[->, line width=0.9pt, nggold!80!black] (safe.west) -| (net.south);
   \node[lab, anchor=east] at ([xshift=-4pt,yshift=-1.1cm]net.south) {approved\\changes};
-  \draw[->, line width=0.9pt] (inj) -- node[lab, right] {ground truth} (eval);
+  \draw[->, line width=0.9pt] (inj) -- node[lab, right] {injected faults} (eval);
   \draw[->, line width=0.9pt] (agent) -- node[lab, right] {live events} (ui);
 \end{tikzpicture}
