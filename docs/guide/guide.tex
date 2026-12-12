@@ -1,0 +1,438 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[a4paper, left=2.6cm, right=2.6cm, top=2.6cm, bottom=2.6cm]{geometry}
+\usepackage{xcolor, graphicx, booktabs, tabularx, array, enumitem, titlesec, fancyhdr, microtype, tikz}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{ngteal}{HTML}{0E7C8C}
+\definecolor{nggold}{HTML}{C8902D}
+\definecolor{ngink}{HTML}{14232B}
+\definecolor{ngsoft}{HTML}{51626B}
+\definecolor{ngpaper}{HTML}{F1F6F6}
+
+\linespread{1.18}
+\setlength{\parskip}{0.7em}\setlength{\parindent}{0pt}
+\color{ngink}
+\titleformat{\section}{\fontsize{22}{26}\bfseries\color{ngink}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\color{ngteal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{1.0em}
+\titlespacing*{\subsection}{0pt}{1.6em}{0.3em}
+\setlist{itemsep=0.35em, topsep=0.3em, leftmargin=1.3em}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{ngsoft}NetGuard team guide}
+\fancyfoot[R]{\small\color{ngsoft}\thepage}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% small label above a section title
+\newcommand{\kicker}[1]{{\small\bfseries\color{ngteal}\MakeUppercase{#1}}\par\vspace{0.2em}}
+% "in simple words" box
+\newtcolorbox{simple}{enhanced, breakable, colback=ngpaper, colframe=ngpaper, arc=3mm, boxrule=0pt,
+  left=5mm, right=5mm, top=4mm, bottom=4mm, before skip=1em, after skip=1em,
+  fontupper=\large}
+% "a closer look" block
+\newcommand{\closer}{\subsection{A closer look}}
+% one row of a fault card
+\newcommand{\frow}[2]{\textbf{\color{ngteal}#1} & #2\\[0.55em]}
+% fault card: name, simple sentence, simulator, real network, signs, fix, script, agent score, script score
+\newcommand{\fault}[9]{%
+  \begin{tcolorbox}[enhanced, colback=white, colframe=ngteal!35, arc=3mm, boxrule=0.6pt,
+      left=5mm, right=5mm, top=4mm, bottom=3mm, before skip=1.1em, after skip=1.1em]
+  {\Large\bfseries #1}\par\vspace{0.25em}
+  {\color{ngsoft}#2}\par\vspace{0.7em}
+  \small
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} L@{}}
+  \frow{In the simulator}{#3}
+  \frow{In the real network}{#4}
+  \frow{What the tools show}{#5}
+  \frow{The right fix}{#6}
+  \frow{The rule script}{#7}
+  \textbf{\color{ngteal}Found in tests} & Agent \textbf{#8} \quad\textbar\quad Rule script \textbf{#9}
+  \end{tabularx}
+  \end{tcolorbox}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ cover
+\thispagestyle{empty}
+\vspace*{0.6cm}
+{\small\bfseries\color{ngteal}ECCE 4242 \quad INTRODUCTION TO COMPUTER NETWORKS \quad FALL 2026}\par
+\vspace{1.0cm}
+{\fontsize{44}{48}\bfseries Net{\color{nggold}Guard}\par}
+\vspace{0.5cm}
+{\LARGE\color{ngsoft}Team guide\par}
+\vspace{0.4cm}
+{\large\color{ngsoft}Everything you need to understand the project,\\ from the simple idea to the details.\par}
+\vspace{0.9cm}
+\includegraphics[width=0.92\textwidth]{../img/ui-3d-healthy-crop.png}\par
+\vfill
+{\small\color{ngsoft}
+Ayah Ahmed Alshanfari 144605 \quad Dana AlKhanjari 145203 \quad Jeenan Al Hashemi 145253\\
+Weaam Al-Abdulsalam 142541 \quad Fatima Abdullah Ba-Omar 138178\\[0.4em]
+Instructor: Dr.\ Mohamed Saeed Darweesh \quad Sultan Qaboos University, Department of Electrical and Computer Engineering}
+\newpage
+
+% ------------------------------------------------------------------ how to read
+\kicker{Start here}
+\section{How to read this guide}
+Every chapter has two parts.
+
+\begin{simple}
+\textbf{In simple words} boxes like this one explain the idea with no technical terms. Read these first.
+If you only read the boxes, you will still understand the whole project.
+\end{simple}
+
+\textbf{A closer look} sections come after each box. They add the real names, the numbers and the details you need to answer questions.
+
+\subsection{The chapters}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\textbf{1} & The idea\\
+\textbf{2} & The network we built\\
+\textbf{3} & Two versions of the same network\\
+\textbf{4} & The seven faults, one by one\\
+\textbf{5} & The agent and its safety checks\\
+\textbf{6} & The rule-based script we compare against\\
+\textbf{7} & How we know the results are true\\
+\textbf{8} & The results\\
+\textbf{9} & Questions you may be asked\\
+\end{tabularx}
+\newpage
+
+% ------------------------------------------------------------------ 1
+\kicker{Chapter 1}
+\section{The idea}
+\begin{simple}
+Imagine a school where the internet suddenly stops working. Someone has to find out \emph{why}.
+Is a cable unplugged? Is a machine switched off? Is something blocking the way?
+
+NetGuard is a computer helper that does this detective work. We break a pretend network on purpose,
+and NetGuard has to find what we broke, tell us where, explain how it knows, and fix it.
+We never tell it the answer.
+\end{simple}
+
+\closer
+\begin{itemize}
+  \item \textbf{The detective} is an AI agent. It uses the same commands a network engineer uses: \texttt{ping}, \texttt{traceroute}, \texttt{nslookup}, \texttt{curl} and \texttt{show} commands.
+  \item \textbf{The pretend network} is a small copy of a campus network that exists only in software. Nothing real at SQU is touched.
+  \item \textbf{The comparison} is a simple script with fixed rules. It shows what troubleshooting looks like without intelligence.
+  \item \textbf{The main result}: on 50 test cases the agent got 96\,\% exactly right. The rule script got 62\,\%.
+\end{itemize}
+
+\subsection{The parts of the system}
+\begin{center}\resizebox{\linewidth}{!}{\input{../../report/arch.tex}}\end{center}
+One part breaks the network. The agent looks at the network through its tools. A safety layer checks every change the agent asks for.
+Another part compares the agent's answer with what we really broke.
+\newpage
+
+% ------------------------------------------------------------------ 2
+\kicker{Chapter 2}
+\section{The network we built}
+\begin{simple}
+Think of three buildings joined by roads. Computers live in the buildings. The roads meet at four junctions.
+There is always more than one road between any two buildings, so if one road is closed, cars can take another.
+\end{simple}
+
+\begin{center}\includegraphics[width=0.78\linewidth]{../img/ui-2d-healthy-crop.png}\end{center}
+
+\closer
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Building (LAN)} & \textbf{Addresses} & \textbf{What is inside}\\ \midrule
+College of Engineering & 192.168.10.0/24 & Two PCs: H1, H2\\
+Main Library & 192.168.20.0/24 & Two PCs: H3, H4\\
+Data Center & 192.168.100.0/24 & Web server, DNS1, DNS2 (backup)\\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+  \item \textbf{The junctions} are four routers, R1 to R4. The links between them use small /30 subnets, because a link only needs two addresses.
+  \item \textbf{Choosing the road.} Each link has a cost. Fast links cost 1 and the slow diagonal link costs 10. Dijkstra's algorithm picks the cheapest path, the same way OSPF does.
+  \item \textbf{Spare roads.} There are three different paths to the Data Center and two DNS servers. This is called redundancy. Without it, nothing could be repaired from a distance.
+\end{itemize}
+\newpage
+
+% ------------------------------------------------------------------ 3
+\kicker{Chapter 3}
+\section{Two versions of the same network}
+\begin{simple}
+We built the network twice.
+
+The first is like a \textbf{board game}: the computer calculates what would happen. It is fast and gives the same answer every time.
+
+The second is like a \textbf{model town with real cars}: real messages really travel between pretend machines.
+It is slower, but it proves the board game is not lying.
+\end{simple}
+
+\closer
+\begin{tabularx}{\linewidth}{@{}l L L@{}}
+\toprule
+ & \textbf{Simulator} & \textbf{Real Linux network}\\ \midrule
+Made from & Python code. The network is a graph of nodes and links. & Linux ``network namespaces'': each device is a separate copy of Linux networking.\\[0.4em]
+A packet is & A calculation: the code follows each router's table hop by hop. & A real packet, handled by the Linux kernel.\\[0.4em]
+Delay and loss & Calculated from how full each link is. & Measured from what really happens.\\[0.4em]
+Used for & The 50 test cases and the live demo. & Checking that the simulator is realistic.\\[0.4em]
+Runs on & Any laptop. & Linux only.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Why both?} The simulator lets us repeat a test exactly, which is needed for fair numbers.
+The real network answers the question ``but is it realistic?''. Chapter 7 shows how closely they agree.
+
+\textbf{One agent, two networks.} The agent only knows its tools. It cannot tell which network is underneath.
+This is the same idea as layers in networking: each layer uses the one below without knowing how it is built.
+\newpage
+
+% ------------------------------------------------------------------ 4
+\kicker{Chapter 4}
+\section{The seven faults, one by one}
+\begin{simple}
+We break the network in seven different ways. Each one leaves different clues, like different kinds of footprints.
+The detective's job is to read the clues.
+\end{simple}
+
+Each card below shows the same six things: how we create the fault in the simulator, how we create it in the real network,
+what the tools show, the correct fix, what the rule script does, and how often each method found it.
+``Found in tests'' counts every time the fault appeared in the 50 test cases, including cases with several faults together.
+
+\fault{1 \quad Link failure}{A cable between two devices is cut.}
+{The link is marked as down. The two routers beside it stop using it.}
+{Both ends of the virtual cable are switched off with the Linux \texttt{ip link} command.}
+{The interface shows ``down''. Traceroute stops at a router that answers \texttt{!N} (no route).}
+{Ask the controller to recalculate the routes around the dead link, and call a technician for the cable.}
+{Works: it checks every interface, so it sees the one that is down. It never calls a technician.}
+{7 of 8}{8 of 8}
+
+\fault{2 \quad Router failure}{A whole router loses power.}
+{The router is marked as off, so all of its links stop working.}
+{All of the router's interfaces are switched off and its programs are stopped.}
+{The router does not answer at all. Its neighbours show their link to it as down.}
+{Recalculate the routes. If the router was the only door to a building, call a technician.}
+{Works: a router that does not answer is its first rule.}
+{6 of 6}{6 of 6}
+
+\fault{3 \quad Congestion}{One computer sends far more traffic than a link can carry, like a traffic jam.}
+{A heavy stream is added. The link's load goes above 100\,\%, and the model calculates long delay and lost packets.}
+{A real heavy stream is sent with the tool \texttt{iperf3} through a link with a real speed limit. We measured the delay rise from under 1\,ms to about 78\,ms.}
+{An interface near 100\,\% load with dropped packets. Slow replies.}
+{Find the computer sending the most traffic and limit its speed.}
+{Works when it is the only fault: it looks for an overloaded interface.}
+{12 of 12}{12 of 12}
+
+\fault{4 \quad DNS failure}{The ``phone book'' that turns names into addresses stops working or gives a wrong number.}
+{The DNS service is switched off, or its record for \texttt{www.squ.lab} is changed to a wrong address.}
+{The real DNS program (\texttt{dnsmasq}) is stopped, or restarted with the wrong address.}
+{Ping by IP address works. Ping by name fails. Asking the backup server works.}
+{Restart the DNS service, or switch everyone to the backup server DNS2.}
+{Works alone. Misses it when another fault matches an earlier rule.}
+{11 of 11}{6 of 11}
+
+\fault{5 \quad Web server down}{The web server machine is on, but the website program is not running.}
+{The web service is switched off, or set to answer ``503 unavailable''.}
+{The real web server program is stopped, or restarted in a mode that answers 503.}
+{Ping works. The web request says ``connection refused'' or returns 503.}
+{Restart the web service.}
+{Works alone. Misses it when another fault matches first.}
+{10 of 10}{4 of 10}
+
+\fault{6 \quad Firewall block}{A wrong rule on a router silently throws away some messages.}
+{A rule is added to the router's list. Every packet is checked against it and matching ones disappear.}
+{A real \texttt{iptables} rule is added on the router. The Linux kernel drops matching packets.}
+{Ping works. The web or DNS request ``times out'' (no answer at all). The router's rule list shows a rule with many hits.}
+{Remove the wrong rule, but never the approved one.}
+{Weak: it always guesses router R4, and a blocked DNS looks like a DNS failure to it.}
+{12 of 13}{3 of 13}
+
+\fault{7 \quad Routing loop}{Two routers each think the other one knows the way, so a message bounces between them.}
+{Two wrong manual (static) routes are added. They win over the calculated routes.}
+{Two real static routes are added with the Linux \texttt{ip route} command. The kernel really bounces the packets and replies ``Time to live exceeded''.}
+{Traceroute shows the same two routers again and again.}
+{Remove the two wrong routes.}
+{Works only if the loop is on the path it tests. It tests from two PCs to the web server only.}
+{6 of 6}{2 of 6}
+
+\subsection{Two clues worth remembering}
+\begin{itemize}
+  \item \textbf{``Refused'' or ``timed out''?} Refused means the machine answered ``nobody is at this door'': the program is not running. Timed out means no answer came back at all: something on the way threw the message away.
+  \item \textbf{Why a loop does not last forever.} Every packet carries a counter called TTL. Each router lowers it by one. At zero the packet is thrown away and the router reports it. Traceroute uses this same counter to list the routers on a path.
+\end{itemize}
+\newpage
+
+% ------------------------------------------------------------------ 5
+\kicker{Chapter 5}
+\section{The agent and its safety checks}
+\begin{simple}
+The agent works like a careful doctor. It asks one question, listens to the answer, then decides the next question.
+When it is sure, it suggests a treatment. A nurse checks the treatment first, and if the patient gets worse, the treatment is stopped.
+\end{simple}
+
+\closer
+\subsection{The loop}
+\begin{enumerate}
+  \item \textbf{Think.} It writes one or two sentences: what it wants to learn and why.
+  \item \textbf{Test.} It asks for one tool, for example ``traceroute from H1 to the web server''. Our code runs it.
+  \item \textbf{Read.} It reads the output, which looks like a Cisco screen, and updates its ideas.
+  \item \textbf{Repeat}, up to 15 tests. Then it writes a report: the faults, where they are, the evidence, what it changed, and whether a technician is needed.
+\end{enumerate}
+The AI model is Claude. It never touches the network itself. It can only ask for the tools we wrote.
+
+\begin{center}\includegraphics[width=\linewidth]{../img/ui-agent-report.png}\end{center}
+{\small\color{ngsoft}A real run with two faults. Right: the agent's thinking and commands. Bottom: its report. The red link is the cut cable.}
+
+\subsection{The five safety checks}
+Every change the agent asks for goes through these, in order:
+\begin{enumerate}
+  \item \textbf{Is it on the list?} Only six actions exist (reroute, remove a wrong route, restart a service, switch DNS server, remove a firewall rule, limit a computer's speed).
+  \item \textbf{Is it allowed?} For example, the approved firewall rule can never be removed.
+  \item \textbf{Is the agent sure?} Below 60\,\% confidence the change is refused and it must ask a human.
+  \item \textbf{Does a human agree?} In ``Approve'' mode a person clicks yes or no.
+  \item \textbf{Did it help?} The network is tested before and after. If it got worse, the change is undone automatically.
+\end{enumerate}
+\newpage
+
+% ------------------------------------------------------------------ 6
+\kicker{Chapter 6}
+\section{The rule-based script}
+\begin{simple}
+The rule script is like a checklist on paper. It always does the same twelve checks in the same order.
+Then it reads down a list of ``if you see this, say that'' and stops at the first line that matches.
+It cannot think of a second problem, and it cannot ask a new question.
+\end{simple}
+
+\closer
+\subsection{Step 1: the same twelve checks every time}
+It looks at the interfaces of all four routers (4 checks). Then, from one PC in Engineering and one in the Library, it runs
+ping, traceroute, a DNS lookup and a web request (8 checks). It uses the same tools and safety checks as the agent. The code is in \texttt{netguard/baseline/rules.py}.
+
+\subsection{Step 2: the first rule that matches wins}
+\begin{tabularx}{\linewidth}{@{}c L l@{}}
+\toprule
+ & \textbf{If it sees\ldots} & \textbf{it says}\\ \midrule
+1 & a router that does not answer & router failure\\
+2 & an interface that is down & link failure\\
+3 & traceroute repeating two routers & routing loop\\
+4 & an interface above 90\,\% load or dropping packets & congestion\\
+5 & a wrong or missing DNS answer & DNS failure\\
+6 & web request refused, or 503 & web server down\\
+7 & web request timed out & firewall block (it guesses R4)\\
+8 & nothing matched & network is healthy\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Why this matters}
+\begin{itemize}
+  \item \textbf{It is good at simple cases.} With one clear fault it was right 89\,\% of the time.
+  \item \textbf{It cannot handle two faults.} Because it stops at the first match, it solved 0 of the 16 cases with several faults.
+  \item \textbf{It never asks for help.} It has no rule for calling a technician.
+  \item \textbf{So the difference is not the tools.} It is the ability to keep reasoning after the first clue.
+\end{itemize}
+\newpage
+
+% ------------------------------------------------------------------ 7
+\kicker{Chapter 7}
+\section{How we know the results are true}
+\begin{simple}
+A teacher who writes the exam also has the answer key. We are in the same position:
+\textbf{we} broke the network, so we know the right answer for every test.
+The marking is done by a program that compares the agent's answer with the answer key. The AI does not mark its own work.
+\end{simple}
+
+\closer
+Seven things make the numbers trustworthy.
+
+\begin{enumerate}
+  \item \textbf{We hold the answer key.} Every test case records exactly which faults were injected and where. This is called the ground truth.
+  \item \textbf{A program does the marking.} An answer counts as exactly right only if every injected fault is named and nothing extra is reported. Naming the correct link or device is scored separately.
+  \item \textbf{The tests can be repeated.} Each of the 50 cases is created from a fixed number (a seed). Running it again builds the same network, traffic and fault.
+  \item \textbf{We test for false alarms.} Six cases have no fault at all. A method that always shouts ``problem!'' would fail them. Both methods passed all six.
+  \item \textbf{``Fixed'' is judged fairly.} Some faults cannot be fully repaired from a distance, for example a cut cable to a building. For each case we first calculate the best possible repair, and compare the agent with that.
+  \item \textbf{Both methods get the same exam.} The agent and the rule script face the same 50 cases, the same tools and the same safety checks.
+  \item \textbf{Everything is saved.} Every command, every output and every answer of every run is stored in the \texttt{results} folder, so any number in this guide can be checked.
+\end{enumerate}
+
+\subsection{Is the simulator realistic?}
+We injected the same 15 situations (each fault in a mild and a severe form, plus a healthy network) into both networks and compared what the tools showed.
+
+\begin{tabularx}{\linewidth}{@{}L r@{}}
+\toprule
+Clues that were the same in both networks & \textbf{97\,\%}\\
+Cases where the rule script reached the same diagnosis in both & \textbf{15 of 15}\\
+Cases where the repair worked equally in both & \textbf{15 of 15}\\
+\bottomrule
+\end{tabularx}
+
+The few differences have known causes. When two paths are equally good, the two networks do not always pick the same one for a given PC.
+And during a real traffic jam, very small ping packets get through more easily than the simulator expects.
+
+\subsection{Does the agent give the same answer twice?}
+AI answers can vary. We ran 10 cases three times each. In 8 of them the diagnosis was identical all three times.
+
+\subsection{Are the explanations good?}
+A second, different AI model read all 50 reports next to the real tool outputs and gave marks from 1 to 5.
+The average was 4.2. The clearest weakness: some reports mention a detail that was never actually tested.
+This judge only marks the \emph{writing}. Right or wrong is always decided by the program and the answer key.
+\newpage
+
+% ------------------------------------------------------------------ 8
+\kicker{Chapter 8}
+\section{The results}
+\begin{simple}
+With one problem, both the agent and the checklist do well.
+With two or three problems at once, the checklist finds none of them completely, and the agent solves almost nine out of ten.
+\end{simple}
+
+\begin{center}\includegraphics[width=0.82\linewidth]{../../results/figures/accuracy_by_kind.png}\end{center}
+
+\closer
+\begin{tabularx}{\linewidth}{@{}L c c@{}}
+\toprule
+ & \textbf{Agent} & \textbf{Rule script}\\ \midrule
+Exactly right, all 50 cases & \textbf{96\,\%} & 62\,\%\\
+Exactly right, one fault (28 cases) & \textbf{100\,\%} & 89\,\%\\
+Exactly right, two or three faults (16 cases) & \textbf{88\,\%} & 0\,\%\\
+No false alarm on healthy networks (6 cases) & 100\,\% & 100\,\%\\
+Correct location (44 cases with faults) & \textbf{93\,\%} & 55\,\%\\
+Service repaired as well as possible & \textbf{94\,\%} & 62\,\%\\
+Technician called when needed (14 cases) & \textbf{93\,\%} & 0\,\%\\
+Runs that made the network worse & 0 & 0\\
+\bottomrule
+\end{tabularx}
+
+The agent needed about 12 tests and 22 seconds per case.
+
+\subsection{Where the agent was wrong}
+Knowing these makes you more convincing, not less.
+\begin{itemize}
+  \item It missed a dead backup link that carried no traffic, hidden behind a firewall fault.
+  \item It missed a firewall rule that affected one building, next to a traffic jam.
+  \item It found a routing loop but named one router instead of the link between the two.
+  \item Once it rerouted correctly, but service only came back to 75\,\%.
+\end{itemize}
+
+\subsection{Other limits}
+\begin{itemize}
+  \item The simulator works with flows of traffic, not single packets.
+  \item The agent needs an internet connection and costs a small amount per run.
+  \item The safety check once undid three correct changes because of noisy measurements. The agent tried again and succeeded, and we improved the check afterwards. The numbers in this guide are from before that improvement.
+\end{itemize}
+\newpage
+
+% ------------------------------------------------------------------ 9
+\kicker{Chapter 9}
+\section{Questions you may be asked}
+\newcommand{\qa}[2]{\textbf{#1}\par\vspace{-0.45em}{\color{ngsoft}#2}\par\vspace{0.15em}}
+
+\qa{What does NetGuard do?}{It is an AI agent that finds faults in a virtual campus network, explains them, and fixes them safely.}
+\qa{Why is it called an agent?}{Because it chooses its own next test from what it has just seen, and it can act. A normal program follows fixed steps.}
+\qa{How are the routes calculated?}{A controller runs Dijkstra's shortest-path algorithm with OSPF-style link costs and gives each router its next hop.}
+\qa{How can a loop exist if Dijkstra never makes loops?}{Manual (static) routes win over calculated routes. Two wrong static routes pointing at each other make a loop.}
+\qa{Ping works but the website does not. What is wrong?}{The path is fine. Check DNS, then the web connection: ``refused'' means the service is down, ``timed out'' means a firewall.}
+\qa{How do you know the AI's answers are right?}{We injected the faults ourselves, so we know the truth. A program compares each answer with it.}
+\qa{Is the simulation realistic?}{We built the same network with real Linux networking and repeated the faults. The clues matched 97\,\%.}
+\qa{Is it safe for an AI to change a network?}{It can only request six actions, each is checked, and a bad change is undone automatically. No run made the network worse.}
+\qa{Why did the rule script fail with several faults?}{It stops at the first rule that matches, so it can only ever report one fault.}
+\qa{What would you improve?}{Run a real OSPF protocol, add more fault types and IPv6, and connect the agent to GNS3.}
+
+\end{document}
