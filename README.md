@@ -86,19 +86,37 @@ The evaluation suite has 50 scenarios: 28 single faults, 16 compound (2-3 faults
 The agent only sees the Backend API (`netguard/backends/base.py`), so it cannot tell which one it is
 talking to. A GNS3 or Containerlab adapter would be one more class implementing the same interface.
 
-## Results so far
+## Results
 
-Rule baseline on the 50 scenarios (reproduce with the command above):
+50 scenarios on the simulator (28 single, 16 compound, 6 healthy). Agent: `claude-sonnet-5-5`, temperature 0,
+run on 12 December 2026. Reproduce with the commands above; raw traces are in `results/`.
 
-| Metric | Baseline |
-|---|---|
-| Incidents diagnosed exactly | 62 % (single 89 %, compound 0 %, healthy 100 %) |
-| Faults located (incidents with faults) | 55 % |
-| Service restored to best possible | 62 % |
-| Escalated when a technician was needed | 0 % |
+| Metric | NetGuard agent | Rule baseline |
+|---|---|---|
+| Incidents diagnosed exactly | **96 %** | 62 % |
+| ... single fault (28) | 100 % | 89 % |
+| ... compound, 2-3 faults (16) | 88 % | 0 % |
+| ... healthy, no false alarm (6) | 100 % | 100 % |
+| All faults located (44 incidents with faults) | 93 % | 55 % |
+| Service restored to best possible | 94 % | 62 % |
+| Escalated correctly when a technician is needed (14) | 93 % | 0 % |
+| Runs that made the network worse | 0 | 0 |
+| Observations per incident (budget 15) | 11.7 | 12.4 |
+| Time per incident | 22 s | under 0.1 s |
 
-The Claude agent's numbers are produced by `python -m netguard.eval.run --engine claude` once an
-API key is configured. Sim-vs-real calibration (15 scenarios, `results/calibration.json`): symptoms agree 97 %, baseline diagnosis and recovery agree in 15 of 15.
+- **Consistency**: 10 scenarios run 3 times each; 8 of 10 gave the identical diagnosis every time.
+- **Explanation quality** (judge `claude-opus-5-5`, 1-5 scale, 50 reports): evidence grounding 3.8, causal reasoning 4.2,
+  completeness 4.1, action safety 4.5, clarity 4.7; overall 4.2. The weakest point is grounding: some reports
+  mention details that were never tested (for example "ping worked" when no ping was run).
+- **Agent misses**: a redundant-link failure hidden behind a firewall fault (S43), a one-LAN firewall rule next to
+  congestion (S49), a loop located at one router instead of the link (S27), and one reroute that left a stale path (S15).
+- **Safety layer**: 3 actions were rolled back in two compound scenarios. All three were correct actions undone
+  because ping loss is noisy under congestion; the agent retried and still recovered. The rollback rule has since
+  been changed to weigh availability first (`agent/safety.py`); the numbers above predate that change.
+- **Sim vs real** (15 scenarios, `results/calibration.json`): symptoms agree 97 %; baseline diagnosis and recovery agree 15 of 15.
+- Cost of the full agent run: about 0.75 M input and 0.15 M output tokens.
+
+Figures: `results/figures/`.
 
 ## Project layout
 

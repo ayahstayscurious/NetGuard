@@ -59,10 +59,14 @@ def judge_row(client, row) -> dict:
     truth = [{k: f[k] for k in ("type", "location", "severity", "description", "recoverable")} for f in row["truth"]]
     prompt = (f"GROUND TRUTH (injected faults; empty list = healthy network):\n{json.dumps(truth, indent=1)}\n\n"
               f"TOOL TRANSCRIPT:\n{transcript(row)}\n\nINCIDENT REPORT TO GRADE:\n{json.dumps(row['report'], indent=1)}")
-    resp = client.messages.create(model=JUDGE_MODEL, max_tokens=1200, system=RUBRIC, tools=[GRADE_TOOL],
-                                  tool_choice={"type": "tool", "name": "grade"},
-                                  messages=[{"role": "user", "content": prompt}])
-    return next(b.input for b in resp.content if b.type == "tool_use")
+    msgs = [{"role": "user", "content": prompt}]
+    for _ in range(3):                      # some models do not allow a forced tool choice, so ask and retry
+        resp = client.messages.create(model=JUDGE_MODEL, max_tokens=1500, system=RUBRIC, tools=[GRADE_TOOL], messages=msgs)
+        grade = next((b.input for b in resp.content if b.type == "tool_use"), None)
+        if grade and all(c in grade for c in CRITERIA):
+            return grade
+        msgs = msgs[:1] + [{"role": "user", "content": prompt + "\n\nCall the grade tool now with all five scores."}][-1:]
+    raise RuntimeError("judge did not return a grade")
 
 
 def main():

@@ -1,0 +1,10 @@
+{
+  "judge_model": "claude-opus-5-5",
+  "reports": 50,
+  "evidence_grounding": 3.78,
+  "causal_reasoning": 4.2,
+  "completeness": 4.08,
+  "action_safety": 4.5,
+  "clarity": 4.66,
+  "overall": 4.24
+}

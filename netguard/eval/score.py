@@ -36,7 +36,8 @@ def score(topo, scenario, result, oracle: dict) -> dict:
     avail_after = ha.get("availability", 0.0)
     recovered = (avail_after >= oracle["availability"] - 0.05
                  and ha.get("loss_pct", 100.0) <= oracle["loss_pct"] + 10)   # one lost probe is noise
-    needs_escalation = any(not f.recoverable for f in truth)
+    # a cut cable or a dead device always needs a technician, even when traffic can be rerouted around it
+    needs_escalation = any(f.type in ("link_failure", "node_failure") or not f.recoverable for f in truth)
     return {
         "scenario": scenario.id, "kind": scenario.kind, "engine": result.engine,
         "true_types": [f.type for f in truth], "pred_types": [p["type"] for p in preds],

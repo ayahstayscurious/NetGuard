@@ -1,0 +1,112 @@
+{
+  "incidents": 50,
+  "detection_exact": 0.96,
+  "all_located": 0.932,
+  "recovered": 0.94,
+  "escalation_correct": 0.929,
+  "false_alarm_rate_on_healthy": 0.0,
+  "harmful_runs": 0,
+  "actions_blocked_by_safety": 0,
+  "actions_rolled_back": 3,
+  "mean_obs_calls": 11.7,
+  "mean_seconds": 21.85,
+  "errors": 0,
+  "by_kind": {
+    "single": {
+      "n": 28,
+      "detection_exact": 1.0,
+      "recovered": 0.929
+    },
+    "compound": {
+      "n": 16,
+      "detection_exact": 0.875,
+      "recovered": 0.938
+    },
+    "healthy": {
+      "n": 6,
+      "detection_exact": 1.0,
+      "recovered": 1.0
+    }
+  },
+  "per_fault_type": {
+    "link_failure": {
+      "n": 8,
+      "found": 7,
+      "located": 7,
+      "recall": 0.875,
+      "located_rate": 0.875
+    },
+    "node_failure": {
+      "n": 6,
+      "found": 6,
+      "located": 6,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "congestion": {
+      "n": 12,
+      "found": 12,
+      "located": 12,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "dns_failure": {
+      "n": 11,
+      "found": 11,
+      "located": 11,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "web_server_down": {
+      "n": 10,
+      "found": 10,
+      "located": 10,
+      "recall": 1.0,
+      "located_rate": 1.0
+    },
+    "firewall_block": {
+      "n": 13,
+      "found": 12,
+      "located": 12,
+      "recall": 0.923,
+      "located_rate": 0.923
+    },
+    "routing_loop": {
+      "n": 6,
+      "found": 6,
+      "located": 5,
+      "recall": 1.0,
+      "located_rate": 0.833
+    }
+  },
+  "confusion": {
+    "link_failure": {
+      "link_failure": 4
+    },
+    "node_failure": {
+      "node_failure": 4
+    },
+    "congestion": {
+      "congestion": 4
+    },
+    "dns_failure": {
+      "dns_failure": 4
+    },
+    "web_server_down": {
+      "web_server_down": 4
+    },
+    "firewall_block": {
+      "firewall_block": 4
+    },
+    "routing_loop": {
+      "routing_loop": 4
+    },
+    "healthy": {
+      "healthy": 6
+    }
+  },
+  "tokens": {
+    "input": 746086,
+    "output": 150831
+  }
+}

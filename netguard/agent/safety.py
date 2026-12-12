@@ -96,8 +96,11 @@ class SafetyLayer:
             return done("invalid", f"INVALID: {res.data.get('message', res.text)}")
         after = self.backend.health()
         rec["health_after"] = after
+        # worse = fewer services working; ping loss alone is noisy under congestion, so it only counts
+        # when availability did not improve and loss rose by a clear margin
         worse = (after["availability"] < before["availability"] - 0.04
-                 or after["loss_pct"] > before["loss_pct"] + 10)
+                 or (after["availability"] <= before["availability"] + 0.04
+                     and after["loss_pct"] > before["loss_pct"] + 25))
         if worse:
             self.backend.restore(snap)
             return done("rolled_back", f"ROLLED BACK: {res.text}\nThe automatic health check got worse "

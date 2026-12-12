@@ -1,0 +1,6 @@
+{
+  "scenarios": 10,
+  "runs_each": 3,
+  "identical_diagnosis_every_run": 8,
+  "rate": 0.8
+}
